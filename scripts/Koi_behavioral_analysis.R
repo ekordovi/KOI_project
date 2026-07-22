@@ -57,5 +57,14 @@ ggplot(behaviorplot2, aes(x=Species, y=Percent, fill=behavior))+
   ggtitle("Relative Behaviors")+
   labs(x="Species",y="Proportion (%)",fill="Behavior")+
   scale_x_discrete(guide = guide_axis(n.dodge=2))
-# Chi-square test comparing three behaviors between two stimulus conditions
-chisq.test(behaviorratio[,c("Approach", "Flee", "unbothered")], behaviorratio$Species)
+# Chi-square test comparing three behavior-count categories between two stimulus conditions.
+# For a 2-by-3 table, df = (2 - 1) * (3 - 1) = 2.
+behavior_counts <- behaviortotal %>%
+  select(Species, Approach, Flee, unbothered)
+
+behavior_matrix <- as.matrix(behavior_counts[, c("Approach", "Flee", "unbothered")])
+rownames(behavior_matrix) <- behavior_counts$Species
+
+koi_chisq <- chisq.test(behavior_matrix)
+koi_chisq
+koi_chisq$expected
